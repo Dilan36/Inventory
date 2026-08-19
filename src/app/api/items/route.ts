@@ -2,11 +2,6 @@ import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { NewItemInput } from "@/lib/types";
 
-async function upsertLookup(table: "vendors" | "categories", name: string) {
-  const supabase = getSupabaseAdmin();
-  await supabase.from(table).upsert({ name }, { onConflict: "name", ignoreDuplicates: true });
-}
-
 export async function POST(request: Request) {
   const body = (await request.json().catch(() => null)) as NewItemInput | null;
   if (!body?.name || !body?.vendor || !body?.category) {
@@ -15,11 +10,6 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-
-  await Promise.all([
-    upsertLookup("vendors", body.vendor),
-    upsertLookup("categories", body.category),
-  ]);
 
   const supabase = getSupabaseAdmin();
   const { data, error } = await supabase

@@ -1,29 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { NewItemInput, SellAction } from "@/lib/types";
-import type { SupabaseClient } from "@supabase/supabase-js";
-
-async function upsertLookup(table: "vendors" | "categories", name: string) {
-  const supabase = getSupabaseAdmin();
-  await supabase.from(table).upsert({ name }, { onConflict: "name", ignoreDuplicates: true });
-}
-
-/** Removes a vendor/category from its lookup table once no item uses it anymore. */
-async function cleanupLookupIfUnused(
-  supabase: SupabaseClient,
-  column: "vendor" | "category",
-  value: string
-) {
-  const table = column === "vendor" ? "vendors" : "categories";
-  const { count } = await supabase
-    .from("items")
-    .select("id", { count: "exact", head: true })
-    .eq(column, value);
-
-  if (!count) {
-    await supabase.from(table).delete().eq("name", value);
-  }
-}
 
 function isSellAction(body: unknown): body is SellAction {
   return (
@@ -87,21 +64,9 @@ export async function PATCH(
   const edits = body as Partial<NewItemInput>;
   const updates: Record<string, unknown> = {};
 
-  const { data: before } = await supabase
-    .from("items")
-    .select("vendor, category")
-    .eq("id", id)
-    .single();
-
   if (edits.name) updates.name = edits.name;
-  if (edits.vendor) {
-    updates.vendor = edits.vendor;
-    await upsertLookup("vendors", edits.vendor);
-  }
-  if (edits.category) {
-    updates.category = edits.category;
-    await upsertLookup("categories", edits.category);
-  }
+  if (edits.vendor) updates.vendor = edits.vendor;
+  if (edits.category) updates.category = edits.category;
   if (edits.sku) updates.sku = edits.sku;
   if (typeof edits.quantity === "number") updates.quantity = Math.max(0, edits.quantity);
   if (edits.description !== undefined) updates.description = edits.description;
@@ -122,13 +87,6 @@ export async function PATCH(
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
-  if (before && edits.vendor && edits.vendor !== before.vendor) {
-    await cleanupLookupIfUnused(supabase, "vendor", before.vendor);
-  }
-  if (before && edits.category && edits.category !== before.category) {
-    await cleanupLookupIfUnused(supabase, "category", before.category);
-  }
-
   return NextResponse.json(data);
 }
 
@@ -139,19 +97,8 @@ export async function DELETE(
   const { id } = await params;
   const supabase = getSupabaseAdmin();
 
-  const { data: item } = await supabase
-    .from("items")
-    .select("vendor, category")
-    .eq("id", id)
-    .single();
-
   const { error } = await supabase.from("items").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-
-  if (item) {
-    await cleanupLookupIfUnused(supabase, "vendor", item.vendor);
-    await cleanupLookupIfUnused(supabase, "category", item.category);
-  }
 
   return NextResponse.json({ ok: true });
 }

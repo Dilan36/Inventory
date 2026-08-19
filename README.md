@@ -27,10 +27,12 @@ research behind each choice.
    - `Project URL`
    - `anon public` key
    - `service_role` key (keep this one secret — never put it in client code)
-3. Open the **SQL Editor**, and run each migration in
-   [`supabase/migrations/`](supabase/migrations/) in order (`0001_init.sql`, then
-   `0002_item_name.sql`). This creates the `items`, `vendors`, `categories` tables,
-   enables Row Level Security, and turns on Realtime for `items`.
+3. Open the **SQL Editor**, and run every file in
+   [`supabase/migrations/`](supabase/migrations/), in filename order. This creates
+   the `items` table, enables Row Level Security, and turns on Realtime for it.
+   (Vendor/category filter and autocomplete options are derived live from the
+   items already in the catalog — there's no separate lookup table to keep in
+   sync.)
 
 ## 3. Create the Cloudinary account
 

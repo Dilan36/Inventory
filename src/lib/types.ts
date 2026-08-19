@@ -14,18 +14,6 @@ export interface Item {
   updated_at: string;
 }
 
-export interface Vendor {
-  id: string;
-  name: string;
-  created_at: string;
-}
-
-export interface Category {
-  id: string;
-  name: string;
-  created_at: string;
-}
-
 export type NewItemInput = {
   name: string;
   vendor: string;

@@ -13,8 +13,6 @@ import { ItemDetailModal } from "./ItemDetailModal";
 
 export function InventoryApp() {
   const [items, setItems] = useState<Item[]>([]);
-  const [vendors, setVendors] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [editMode, setEditMode] = useState(false);
@@ -27,28 +25,15 @@ export function InventoryApp() {
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [viewingItem, setViewingItem] = useState<Item | null>(null);
 
-  async function refreshLookups() {
-    const supabase = getSupabaseBrowser();
-    const [vendorsRes, categoriesRes] = await Promise.all([
-      supabase.from("vendors").select("name").order("name"),
-      supabase.from("categories").select("name").order("name"),
-    ]);
-    setVendors((vendorsRes.data ?? []).map((v: { name: string }) => v.name));
-    setCategories((categoriesRes.data ?? []).map((c: { name: string }) => c.name));
-  }
-
   useEffect(() => {
     async function loadInitial() {
       setLoading(true);
       const supabase = getSupabaseBrowser();
-      const [itemsRes, vendorsRes, categoriesRes] = await Promise.all([
-        supabase.from("items").select("*").order("created_at", { ascending: false }),
-        supabase.from("vendors").select("name").order("name"),
-        supabase.from("categories").select("name").order("name"),
-      ]);
-      setItems((itemsRes.data as Item[]) ?? []);
-      setVendors((vendorsRes.data ?? []).map((v: { name: string }) => v.name));
-      setCategories((categoriesRes.data ?? []).map((c: { name: string }) => c.name));
+      const { data } = await supabase
+        .from("items")
+        .select("*")
+        .order("created_at", { ascending: false });
+      setItems((data as Item[]) ?? []);
       setLoading(false);
     }
     loadInitial();
@@ -87,6 +72,15 @@ export function InventoryApp() {
     };
   }, []);
 
+  const vendors = useMemo(
+    () => Array.from(new Set(items.map((i) => i.vendor))).sort(),
+    [items]
+  );
+  const categories = useMemo(
+    () => Array.from(new Set(items.map((i) => i.category))).sort(),
+    [items]
+  );
+
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
     return items
@@ -110,12 +104,6 @@ export function InventoryApp() {
       });
   }, [items, selectedVendors, selectedCategories, search]);
 
-  function rememberLookupValue(kind: "vendor" | "category", value: string) {
-    if (kind === "vendor" && !vendors.includes(value)) setVendors((v) => [...v, value].sort());
-    if (kind === "category" && !categories.includes(value))
-      setCategories((c) => [...c, value].sort());
-  }
-
   async function handleSell(id: string, action: SellAction) {
     await fetch(`/api/items/${id}`, {
       method: "PATCH",
@@ -126,7 +114,6 @@ export function InventoryApp() {
 
   async function handleDelete(id: string) {
     await fetch(`/api/items/${id}`, { method: "DELETE" });
-    await refreshLookups();
   }
 
   async function handleCreateItem(values: NewItemInput) {
@@ -139,8 +126,6 @@ export function InventoryApp() {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error ?? "Could not create item");
     }
-    rememberLookupValue("vendor", values.vendor);
-    rememberLookupValue("category", values.category);
   }
 
   async function handleEditItem(values: NewItemInput) {
@@ -154,9 +139,6 @@ export function InventoryApp() {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error ?? "Could not save item");
     }
-    rememberLookupValue("vendor", values.vendor);
-    rememberLookupValue("category", values.category);
-    await refreshLookups();
   }
 
   function handleRequestEdit(item: Item) {
