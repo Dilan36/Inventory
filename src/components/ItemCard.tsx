@@ -60,7 +60,9 @@ export function ItemCard({
         </span>
         <h3 className="font-medium text-ink">{item.name}</h3>
         <p className="text-sm text-ink/70">{item.vendor}</p>
-        {item.finish && <p className="text-xs text-ink/50">Finish: {item.finish}</p>}
+        {item.finish && (
+          <p className="line-clamp-2 break-words text-xs text-ink/50">Finish: {item.finish}</p>
+        )}
         {item.suggested_sell_price !== null && (
           <p className="text-xs text-ink/50">{formatPrice(item.suggested_sell_price)}</p>
         )}

@@ -5,7 +5,6 @@ import { useEffect, useMemo, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase/client";
 import type { Item, NewItemInput, SellAction } from "@/lib/types";
 import { EditModeButton } from "./EditModeButton";
-import { PasswordModal } from "./PasswordModal";
 import { FilterBar } from "./FilterBar";
 import { ItemGrid } from "./ItemGrid";
 import { AddItemButton } from "./AddItemButton";
@@ -19,8 +18,6 @@ export function InventoryApp() {
   const [loading, setLoading] = useState(true);
 
   const [editMode, setEditMode] = useState(false);
-  const [passwordPrompt, setPasswordPrompt] = useState<{ message?: string } | null>(null);
-  const [pendingEditTarget, setPendingEditTarget] = useState<Item | null>(null);
 
   const [selectedVendors, setSelectedVendors] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
@@ -119,26 +116,16 @@ export function InventoryApp() {
       setCategories((c) => [...c, value].sort());
   }
 
-  async function handleUnauthorized() {
-    setEditMode(false);
-    setPasswordPrompt({ message: "Your edit session expired. Please log in again." });
-  }
-
   async function handleSell(id: string, action: SellAction) {
-    const res = await fetch(`/api/items/${id}`, {
+    await fetch(`/api/items/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(action),
     });
-    if (res.status === 401) await handleUnauthorized();
   }
 
   async function handleDelete(id: string) {
-    const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
-    if (res.status === 401) {
-      await handleUnauthorized();
-      return;
-    }
+    await fetch(`/api/items/${id}`, { method: "DELETE" });
     await refreshLookups();
   }
 
@@ -148,10 +135,6 @@ export function InventoryApp() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     });
-    if (res.status === 401) {
-      await handleUnauthorized();
-      throw new Error("Session expired");
-    }
     if (!res.ok) {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error ?? "Could not create item");
@@ -167,10 +150,6 @@ export function InventoryApp() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(values),
     });
-    if (res.status === 401) {
-      await handleUnauthorized();
-      throw new Error("Session expired");
-    }
     if (!res.ok) {
       const data = await res.json().catch(() => null);
       throw new Error(data?.error ?? "Could not save item");
@@ -180,19 +159,10 @@ export function InventoryApp() {
     await refreshLookups();
   }
 
-  async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setEditMode(false);
-  }
-
   function handleRequestEdit(item: Item) {
     setViewingItem(null);
-    if (editMode) {
-      setEditingItem(item);
-    } else {
-      setPendingEditTarget(item);
-      setPasswordPrompt({});
-    }
+    setEditMode(true);
+    setEditingItem(item);
   }
 
   return (
@@ -203,7 +173,14 @@ export function InventoryApp() {
     >
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <header className="mb-8 flex flex-wrap items-center gap-4">
-          <Image src="/logo.png" alt="Company logo" width={40} height={40} className="rounded" />
+          <Image
+            src="/logo.png"
+            alt="Company logo"
+            width={738}
+            height={217}
+            className="h-14 w-auto"
+            priority
+          />
           <div>
             <h1 className="text-2xl font-semibold text-ink">Stock</h1>
             <p className="text-sm text-ink/60">
@@ -212,11 +189,7 @@ export function InventoryApp() {
           </div>
         </header>
 
-        <EditModeButton
-          editMode={editMode}
-          onEnable={() => setPasswordPrompt({})}
-          onDisable={handleLogout}
-        />
+        <EditModeButton editMode={editMode} onToggle={() => setEditMode((v) => !v)} />
 
         <div className="mb-8">
           <FilterBar
@@ -246,24 +219,6 @@ export function InventoryApp() {
 
         {editMode && <AddItemButton onClick={() => setShowAddModal(true)} />}
 
-        {passwordPrompt && (
-          <PasswordModal
-            message={passwordPrompt.message}
-            onSuccess={() => {
-              setEditMode(true);
-              setPasswordPrompt(null);
-              if (pendingEditTarget) {
-                setEditingItem(pendingEditTarget);
-                setPendingEditTarget(null);
-              }
-            }}
-            onClose={() => {
-              setPasswordPrompt(null);
-              setPendingEditTarget(null);
-            }}
-          />
-        )}
-
         {showAddModal && (
           <ItemFormModal
             mode="create"
@@ -288,7 +243,6 @@ export function InventoryApp() {
         {viewingItem && (
           <ItemDetailModal
             item={viewingItem}
-            editMode={editMode}
             onClose={() => setViewingItem(null)}
             onRequestEdit={handleRequestEdit}
           />

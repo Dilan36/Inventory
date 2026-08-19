@@ -9,12 +9,10 @@ function formatPrice(value: number) {
 
 export function ItemDetailModal({
   item,
-  editMode,
   onClose,
   onRequestEdit,
 }: {
   item: Item;
-  editMode: boolean;
   onClose: () => void;
   onRequestEdit: (item: Item) => void;
 }) {
@@ -64,7 +62,7 @@ export function ItemDetailModal({
           {item.finish && (
             <div className="col-span-2">
               <dt className="text-ink/50">Finish</dt>
-              <dd className="whitespace-pre-wrap text-ink">{item.finish}</dd>
+              <dd className="whitespace-pre-wrap break-words text-ink">{item.finish}</dd>
             </div>
           )}
           {item.suggested_sell_price !== null && (
@@ -76,13 +74,13 @@ export function ItemDetailModal({
           {item.description && (
             <div className="col-span-2">
               <dt className="text-ink/50">Description</dt>
-              <dd className="whitespace-pre-wrap text-ink">{item.description}</dd>
+              <dd className="whitespace-pre-wrap break-words text-ink">{item.description}</dd>
             </div>
           )}
           {item.notes && (
             <div className="col-span-2">
               <dt className="text-ink/50">Notes</dt>
-              <dd className="whitespace-pre-wrap text-ink">{item.notes}</dd>
+              <dd className="whitespace-pre-wrap break-words text-ink">{item.notes}</dd>
             </div>
           )}
         </dl>
@@ -95,7 +93,7 @@ export function ItemDetailModal({
             onClick={() => onRequestEdit(item)}
             className="rounded-md bg-tan px-4 py-2 text-sm font-medium text-white hover:bg-tan-dark"
           >
-            {editMode ? "Edit item" : "Unlock to edit"}
+            Edit item
           </button>
         </div>
       </div>

@@ -2,16 +2,14 @@
 
 export function EditModeButton({
   editMode,
-  onEnable,
-  onDisable,
+  onToggle,
 }: {
   editMode: boolean;
-  onEnable: () => void;
-  onDisable: () => void;
+  onToggle: () => void;
 }) {
   return (
     <button
-      onClick={editMode ? onDisable : onEnable}
+      onClick={onToggle}
       className="fixed right-4 top-4 z-40 flex items-center gap-2 rounded-full border border-divider bg-white px-3 py-2 shadow-md transition-colors"
       aria-pressed={editMode}
     >

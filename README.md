@@ -1,8 +1,9 @@
 # Furniture Inventory
 
-A minimalist furniture inventory catalog. Public read-only grid with filters and
-near-instant stock updates; a single shared password unlocks an edit mode to sell
-stock, edit items, and add new items with image uploads.
+A minimalist furniture inventory catalog. Grid with filters and near-instant stock
+updates; a View/Edit switch reveals controls to sell stock, edit items, delete
+items, and add new items with image uploads. There is no login of any kind —
+anyone with the link can toggle Edit mode, by design.
 
 **Stack:** Next.js 14 (App Router) + TypeScript + Tailwind · Supabase (Postgres +
 Realtime, data store) · Cloudinary (image uploads) · deployed to Cloudflare Workers.
@@ -26,10 +27,10 @@ research behind each choice.
    - `Project URL`
    - `anon public` key
    - `service_role` key (keep this one secret — never put it in client code)
-3. Open the **SQL Editor**, paste the contents of
-   [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql), and run it.
-   This creates the `items`, `vendors`, `categories` tables, enables public read-only
-   Row Level Security, and turns on Realtime for `items`.
+3. Open the **SQL Editor**, and run each migration in
+   [`supabase/migrations/`](supabase/migrations/) in order (`0001_init.sql`, then
+   `0002_item_name.sql`). This creates the `items`, `vendors`, `categories` tables,
+   enables Row Level Security, and turns on Realtime for `items`.
 
 ## 3. Create the Cloudinary account
 
@@ -50,7 +51,6 @@ cp .env.local.example .env.local
 | `SUPABASE_ANON_KEY` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API |
 | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret, server-only) |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Cloudinary dashboard |
-| `EDIT_PASSWORD` | Any password you choose — this is the shared "Edit mode" password |
 
 ## 5. Run locally
 
@@ -59,9 +59,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. The public grid should load; click **Edit mode**, enter
-your `EDIT_PASSWORD`, and you should be able to sell stock, edit items, and add new
-items with an image.
+Open http://localhost:3000. The grid should load; flip the **View/Edit** switch
+(top right) and you should be able to sell stock, edit items, delete items, and
+add new items with an image — no login required.
 
 ## 6. Deploy to Cloudflare Workers
 
@@ -83,7 +83,6 @@ npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 npx wrangler secret put CLOUDINARY_CLOUD_NAME
 npx wrangler secret put CLOUDINARY_API_KEY
 npx wrangler secret put CLOUDINARY_API_SECRET
-npx wrangler secret put EDIT_PASSWORD
 ```
 
 `NEXT_PUBLIC_*` variables are baked in at build time, so set them in your shell (or
@@ -126,9 +125,11 @@ required for the recommended Cloudflare + Supabase Cloud path above.
 - `SUPABASE_SERVICE_ROLE_KEY` and `CLOUDINARY_API_SECRET` are only ever read
   server-side (`src/lib/supabase/server.ts`, `src/lib/cloudinary.ts`), imported
   exclusively from API route handlers — never from client components.
-- Public Row Level Security policies only allow `select` on all three tables.
-  All writes (create/edit/sell/upload) go through API routes that check a signed,
-  short-lived cookie set after a correct `EDIT_PASSWORD` submission.
+- **There is no access control on writes.** The View/Edit switch is a display-only
+  toggle with no login behind it — anyone who can reach the site's API routes can
+  create, edit, sell, or delete items. This was a deliberate choice for this
+  deployment; add a real auth check in the `/api/*` route handlers before this
+  goes anywhere the public shouldn't be able to write.
 
 ## Manual verification checklist
 
@@ -138,7 +139,7 @@ Once your own Supabase/Cloudinary projects are wired up, verify:
 - [ ] Vendor/Category filters and SKU/description search work
 - [ ] Selling stock or editing an item in one browser tab reflects in another tab
       within a couple seconds (Realtime)
-- [ ] "Edit mode" prompts for a password and rejects a wrong one
+- [ ] The View/Edit switch toggles the sell/edit/delete controls, no login needed
 - [ ] The +/− steppers bump quantity by 1, and typing a new number in the field
       saves it as the absolute stock count on blur
 - [ ] Editing an item updates its fields, including suggested sell price (KYD)

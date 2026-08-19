@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { isEditAuthorized } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { NewItemInput } from "@/lib/types";
 
@@ -9,10 +8,6 @@ async function upsertLookup(table: "vendors" | "categories", name: string) {
 }
 
 export async function POST(request: Request) {
-  if (!(await isEditAuthorized())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const body = (await request.json().catch(() => null)) as NewItemInput | null;
   if (!body?.name || !body?.vendor || !body?.category || !body?.sku) {
     return NextResponse.json(

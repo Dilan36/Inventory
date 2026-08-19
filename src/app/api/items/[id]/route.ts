@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { isEditAuthorized } from "@/lib/auth";
 import { getSupabaseAdmin } from "@/lib/supabase/server";
 import type { NewItemInput, SellAction } from "@/lib/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -40,10 +39,6 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await isEditAuthorized())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const { id } = await params;
   const body = await request.json().catch(() => null);
   if (!body) {
@@ -143,10 +138,6 @@ export async function DELETE(
   _request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  if (!(await isEditAuthorized())) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const { id } = await params;
   const supabase = getSupabaseAdmin();
 
