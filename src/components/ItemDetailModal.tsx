@@ -49,10 +49,12 @@ export function ItemDetailModal({
             <dt className="text-ink/50">Category</dt>
             <dd className="text-ink">{item.category}</dd>
           </div>
-          <div>
-            <dt className="text-ink/50">SKU</dt>
-            <dd className="text-ink">{item.sku}</dd>
-          </div>
+          {item.sku && (
+            <div>
+              <dt className="text-ink/50">SKU</dt>
+              <dd className="text-ink">{item.sku}</dd>
+            </div>
+          )}
           <div>
             <dt className="text-ink/50">In stock</dt>
             <dd className={item.quantity > 0 ? "text-tan-dark" : "text-warn-dark"}>

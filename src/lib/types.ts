@@ -5,7 +5,7 @@ export interface Item {
   quantity: number;
   image_url: string | null;
   category: string;
-  sku: string;
+  sku: string | null;
   description: string | null;
   finish: string | null;
   notes: string | null;
@@ -31,7 +31,7 @@ export type NewItemInput = {
   vendor: string;
   quantity: number;
   category: string;
-  sku: string;
+  sku?: string;
   description?: string;
   finish?: string;
   notes?: string;

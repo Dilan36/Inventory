@@ -97,7 +97,7 @@ export function InventoryApp() {
         if (
           query &&
           !item.name.toLowerCase().includes(query) &&
-          !item.sku.toLowerCase().includes(query) &&
+          !(item.sku ?? "").toLowerCase().includes(query) &&
           !(item.description ?? "").toLowerCase().includes(query)
         )
           return false;

@@ -71,7 +71,7 @@ export function ItemFormModal({
         name,
         vendor,
         category,
-        sku,
+        sku: sku || undefined,
         quantity: Number(quantity) || 0,
         description: description || undefined,
         finish: finish || undefined,
@@ -141,11 +141,10 @@ export function ItemFormModal({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-1 block text-sm text-ink/70">SKU</label>
+              <label className="mb-1 block text-sm text-ink/70">SKU (optional)</label>
               <input
                 value={sku}
                 onChange={(e) => setSku(e.target.value)}
-                required
                 className="w-full rounded-md border border-divider px-3 py-2 text-sm outline-none focus:border-tan"
               />
             </div>
