@@ -9,12 +9,14 @@ export function ItemGrid({
   onSell,
   onEdit,
   onDelete,
+  onView,
 }: {
   items: Item[];
   editMode: boolean;
   onSell: (id: string, action: SellAction) => Promise<void>;
   onEdit: (item: Item) => void;
   onDelete: (id: string) => Promise<void>;
+  onView: (item: Item) => void;
 }) {
   if (items.length === 0) {
     return <p className="py-16 text-center text-ink/50">No items match your filters.</p>;
@@ -30,6 +32,7 @@ export function ItemGrid({
           onSell={onSell}
           onEdit={onEdit}
           onDelete={onDelete}
+          onView={onView}
         />
       ))}
     </div>

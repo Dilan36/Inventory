@@ -1,5 +1,6 @@
 export interface Item {
   id: string;
+  name: string;
   vendor: string;
   quantity: number;
   image_url: string | null;
@@ -26,6 +27,7 @@ export interface Category {
 }
 
 export type NewItemInput = {
+  name: string;
   vendor: string;
   quantity: number;
   category: string;

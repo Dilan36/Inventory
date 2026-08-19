@@ -19,6 +19,7 @@ export function ItemFormModal({
   onClose: () => void;
   onSubmit: (values: NewItemInput) => Promise<void>;
 }) {
+  const [name, setName] = useState(initial?.name ?? "");
   const [vendor, setVendor] = useState(initial?.vendor ?? "");
   const [category, setCategory] = useState(initial?.category ?? "");
   const [sku, setSku] = useState(initial?.sku ?? "");
@@ -67,6 +68,7 @@ export function ItemFormModal({
       }
 
       await onSubmit({
+        name,
         vendor,
         category,
         sku,
@@ -96,14 +98,14 @@ export function ItemFormModal({
             onDragOver={(e) => e.preventDefault()}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className="flex h-40 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-divider bg-cream text-sm text-ink/50 hover:border-tan"
+            className="flex h-56 cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-divider bg-cream text-sm text-ink/50 hover:border-tan"
           >
             {imagePreview ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={imagePreview}
                 alt="Preview"
-                className="h-full w-full rounded-md object-cover"
+                className="h-full w-full rounded-md object-contain"
               />
             ) : (
               <p>Drag & drop an image, or click to choose one</p>
@@ -114,6 +116,16 @@ export function ItemFormModal({
               accept="image/*"
               className="hidden"
               onChange={(e) => handleFile(e.target.files?.[0])}
+            />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm text-ink/70">Name</label>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="w-full rounded-md border border-divider px-3 py-2 text-sm outline-none focus:border-tan"
             />
           </div>
 
@@ -163,9 +175,10 @@ export function ItemFormModal({
 
           <div>
             <label className="mb-1 block text-sm text-ink/70">Finish</label>
-            <input
+            <textarea
               value={finish}
               onChange={(e) => setFinish(e.target.value)}
+              rows={2}
               className="w-full rounded-md border border-divider px-3 py-2 text-sm outline-none focus:border-tan"
             />
           </div>

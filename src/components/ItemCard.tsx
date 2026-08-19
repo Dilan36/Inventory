@@ -15,12 +15,14 @@ export function ItemCard({
   onSell,
   onEdit,
   onDelete,
+  onView,
 }: {
   item: Item;
   editMode: boolean;
   onSell: (id: string, action: SellAction) => Promise<void>;
   onEdit: (item: Item) => void;
   onDelete: (id: string) => Promise<void>;
+  onView: (item: Item) => void;
 }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -31,12 +33,17 @@ export function ItemCard({
   }
 
   return (
-    <div className="flex flex-col overflow-hidden rounded-card border border-divider bg-white">
+    <div
+      onClick={!editMode ? () => onView(item) : undefined}
+      className={`flex flex-col overflow-hidden rounded-card border border-divider bg-white ${
+        !editMode ? "cursor-pointer transition-shadow hover:shadow-md" : ""
+      }`}
+    >
       <div className="relative aspect-square bg-cream">
         {item.image_url ? (
           <Image
             src={item.image_url}
-            alt={item.sku}
+            alt={item.name}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover"
@@ -51,7 +58,7 @@ export function ItemCard({
         <span className="inline-block self-start rounded-full bg-divider px-2 py-0.5 text-xs text-ink/70">
           {item.category}
         </span>
-        <h3 className="font-medium text-ink">{item.sku}</h3>
+        <h3 className="font-medium text-ink">{item.name}</h3>
         <p className="text-sm text-ink/70">{item.vendor}</p>
         {item.finish && <p className="text-xs text-ink/50">Finish: {item.finish}</p>}
         {item.suggested_sell_price !== null && (

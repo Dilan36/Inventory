@@ -9,6 +9,7 @@ const config: Config = {
     extend: {
       colors: {
         cream: "#FAF7F2",
+        "cream-dark": "#E8DEC9",
         ink: "#3A3630",
         divider: "#E7DED2",
         tan: {

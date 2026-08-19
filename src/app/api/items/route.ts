@@ -14,9 +14,9 @@ export async function POST(request: Request) {
   }
 
   const body = (await request.json().catch(() => null)) as NewItemInput | null;
-  if (!body?.vendor || !body?.category || !body?.sku) {
+  if (!body?.name || !body?.vendor || !body?.category || !body?.sku) {
     return NextResponse.json(
-      { error: "vendor, category and sku are required" },
+      { error: "name, vendor, category and sku are required" },
       { status: 400 }
     );
   }
@@ -30,6 +30,7 @@ export async function POST(request: Request) {
   const { data, error } = await supabase
     .from("items")
     .insert({
+      name: body.name,
       vendor: body.vendor,
       category: body.category,
       sku: body.sku,
