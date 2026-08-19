@@ -11,7 +11,7 @@
   "kv_namespaces": [
     {
       "binding": "NEXT_CACHE_WORKERS_KV",
-      "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+      "id": "2d78a6ed84f14324bad7ce501de452e3"
     }
   ]
 }
