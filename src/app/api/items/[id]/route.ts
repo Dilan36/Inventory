@@ -119,9 +119,7 @@ export async function PATCH(
     .single();
 
   if (error) {
-    const status = error.code === "23505" ? 409 : 500;
-    const message = error.code === "23505" ? "SKU already exists" : error.message;
-    return NextResponse.json({ error: message }, { status });
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
   if (before && edits.vendor && edits.vendor !== before.vendor) {
