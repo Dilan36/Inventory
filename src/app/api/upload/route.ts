@@ -14,8 +14,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing file" }, { status: 400 });
   }
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const secureUrl = await uploadImage(buffer, file.name);
+  const bytes = await file.arrayBuffer();
 
-  return NextResponse.json({ url: secureUrl });
+  try {
+    const secureUrl = await uploadImage(bytes, file.name);
+    return NextResponse.json({ url: secureUrl });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Image upload failed";
+    return NextResponse.json({ error: message }, { status: 502 });
+  }
 }

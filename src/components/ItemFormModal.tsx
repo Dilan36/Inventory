@@ -58,7 +58,10 @@ export function ItemFormModal({
         const formData = new FormData();
         formData.append("file", imageFile);
         const uploadRes = await fetch("/api/upload", { method: "POST", body: formData });
-        if (!uploadRes.ok) throw new Error("Image upload failed");
+        if (!uploadRes.ok) {
+          const data = await uploadRes.json().catch(() => null);
+          throw new Error(data?.error ?? "Image upload failed");
+        }
         const uploadData = (await uploadRes.json()) as { url: string };
         imageUrl = uploadData.url;
       }
