@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       quantity: Number.isFinite(body.quantity) ? Math.max(0, body.quantity) : 0,
       description: body.description ?? null,
       finish: body.finish ?? null,
-      notes: body.notes ?? null,
+      order_notes: body.order_notes ?? null,
       image_url: body.image_url ?? null,
       suggested_sell_price: body.suggested_sell_price ?? null,
     })

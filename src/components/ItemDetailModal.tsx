@@ -79,10 +79,10 @@ export function ItemDetailModal({
               <dd className="whitespace-pre-wrap break-words text-ink">{item.description}</dd>
             </div>
           )}
-          {item.notes && (
+          {item.order_notes && (
             <div className="col-span-2">
-              <dt className="text-ink/50">Notes</dt>
-              <dd className="whitespace-pre-wrap break-words text-ink">{item.notes}</dd>
+              <dt className="text-ink/50">Order</dt>
+              <dd className="whitespace-pre-wrap break-words text-ink">{item.order_notes}</dd>
             </div>
           )}
         </dl>

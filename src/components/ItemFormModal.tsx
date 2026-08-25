@@ -26,7 +26,7 @@ export function ItemFormModal({
   const [quantity, setQuantity] = useState(String(initial?.quantity ?? 0));
   const [description, setDescription] = useState(initial?.description ?? "");
   const [finish, setFinish] = useState(initial?.finish ?? "");
-  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [orderNotes, setOrderNotes] = useState(initial?.order_notes ?? "");
   const [suggestedSellPrice, setSuggestedSellPrice] = useState(
     initial?.suggested_sell_price != null ? String(initial.suggested_sell_price) : ""
   );
@@ -75,7 +75,7 @@ export function ItemFormModal({
         quantity: Number(quantity) || 0,
         description: description || undefined,
         finish: finish || undefined,
-        notes: notes || undefined,
+        order_notes: orderNotes || undefined,
         image_url: imageUrl,
         suggested_sell_price: suggestedSellPrice ? Number(suggestedSellPrice) : undefined,
       });
@@ -193,10 +193,10 @@ export function ItemFormModal({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm text-ink/70">Notes</label>
+            <label className="mb-1 block text-sm text-ink/70">Order</label>
             <textarea
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              value={orderNotes}
+              onChange={(e) => setOrderNotes(e.target.value)}
               rows={2}
               className="w-full rounded-md border border-divider px-3 py-2 text-sm outline-none focus:border-tan"
             />

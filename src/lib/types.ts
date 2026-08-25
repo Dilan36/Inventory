@@ -8,7 +8,7 @@ export interface Item {
   sku: string | null;
   description: string | null;
   finish: string | null;
-  notes: string | null;
+  order_notes: string | null;
   suggested_sell_price: number | null;
   created_at: string;
   updated_at: string;
@@ -22,7 +22,7 @@ export type NewItemInput = {
   sku?: string;
   description?: string;
   finish?: string;
-  notes?: string;
+  order_notes?: string;
   image_url?: string;
   suggested_sell_price?: number;
 };

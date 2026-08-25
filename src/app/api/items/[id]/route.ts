@@ -71,7 +71,7 @@ export async function PATCH(
   if (typeof edits.quantity === "number") updates.quantity = Math.max(0, edits.quantity);
   if (edits.description !== undefined) updates.description = edits.description;
   if (edits.finish !== undefined) updates.finish = edits.finish;
-  if (edits.notes !== undefined) updates.notes = edits.notes;
+  if (edits.order_notes !== undefined) updates.order_notes = edits.order_notes;
   if (edits.image_url !== undefined) updates.image_url = edits.image_url;
   if (edits.suggested_sell_price !== undefined)
     updates.suggested_sell_price = edits.suggested_sell_price;
